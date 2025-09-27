@@ -1,0 +1,26 @@
+name: Deploy SQL Project
+
+on:
+  push:
+    paths:
+      - '**/*.sql'
+      - '**/*.sqlproj'
+
+jobs:
+  deploy:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Build SQL Project
+      run: |
+        dotnet build "Object/Object.sqlproj"
+
+    - name: Deploy to SQL Server
+      uses: azure/sql-action@v2.3
+      with:
+        connection-string: ${{ secrets.SQL_CONNECTION_STRING }}
+        path: "Object/Object.sqlproj"
+        action: Publish
